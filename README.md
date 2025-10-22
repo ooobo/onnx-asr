@@ -18,6 +18,9 @@
 > [!TIP]
 > Supports **Parakeet TDT 0.6B V2 (En)**, **Parakeet TDT 0.6B V3 (Multilingual)** and **GigaAM v2 (Ru)** models!
 
+> [!NOTE]
+> **NEW**: Speaker diarization with **Sortformer** is now supported! See [Sortformer Guide](SORTFORMER_GUIDE.md) for details.
+
 The **onnx-asr** package supports many modern ASR [models](#supported-models-architectures) and the following features:
  * Works on a variety of devices, from IoT with Arm CPUs to servers with Nvidia GPUs ([benchmarks](#benchmarks)).
  * Loading models from hugging face or local folders (including quantized versions)
@@ -25,6 +28,7 @@ The **onnx-asr** package supports many modern ASR [models](#supported-models-arc
  * Batch processing
  * (experimental) Longform recognition with VAD (Voice Activity Detection)
  * (experimental) Returns token timestamps
+ * (experimental) **Speaker diarization with Sortformer**
  * Simple CLI
  * Online demo in [HF Spaces](https://istupakov-onnx-asr.hf.space/)
 
@@ -35,6 +39,9 @@ The package supports the following modern ASR model architectures ([comparison](
 * Kaldi Icefall Zipformer (with stateless RNN-T decoder) including Alpha Cephei Vosk 0.52+
 * Sber GigaAM v2 (with CTC and RNN-T decoders)
 * OpenAI Whisper
+
+**Speaker Diarization:**
+* Nvidia NeMo Sortformer (end-to-end neural diarization, up to 4 speakers) - See [Sortformer Guide](SORTFORMER_GUIDE.md)
 
 When saving these models in onnx format, usually only the encoder and decoder are saved. To run them, the corresponding preprocessor and decoding must be implemented. Therefore, the package contains these implementations for all supported models:
 * Log-mel spectrogram preprocessors

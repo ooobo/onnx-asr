@@ -10,6 +10,7 @@ import onnxruntime as rt
 from onnx_asr.utils import OnnxSessionOptions
 
 from .adapters import TextResultsAsrAdapter
+from .diarization import Diarization
 from .models import (
     GigaamV2Ctc,
     GigaamV2Rnnt,
@@ -19,6 +20,7 @@ from .models import (
     NemoConformerTdt,
     PyAnnoteVad,
     SileroVad,
+    SortformerDiarization,
     WhisperHf,
     WhisperOrt,
 )
@@ -50,6 +52,8 @@ ModelTypes = Literal[
     "whisper",
 ]
 VadNames = Literal["silero"]
+DiarizationNames = Literal["sortformer"]
+DiarizationTypes = Literal["sortformer-diarization"]
 
 
 class ModelNotSupportedError(ValueError):
@@ -276,6 +280,49 @@ def load_vad(
         case "pyannote":
             model_type = PyAnnoteVad
             repo_id = "onnx-community/pyannote-segmentation-3.0"
+        case _:
+            raise ModelNotSupportedError(model)
+
+    onnx_options: OnnxSessionOptions = {
+        "sess_options": sess_options,
+        "providers": providers or rt.get_available_providers(),
+        "provider_options": provider_options,
+    }
+
+    return model_type(_find_files(path, repo_id, model_type._get_model_files(quantization)), onnx_options)
+
+
+def load_diarization(
+    model: DiarizationNames | DiarizationTypes = "sortformer",
+    path: str | Path | None = None,
+    *,
+    quantization: str | None = None,
+    sess_options: rt.SessionOptions | None = None,
+    providers: Sequence[str | tuple[str, dict[Any, Any]]] | None = None,
+    provider_options: Sequence[dict[Any, Any]] | None = None,
+) -> Diarization:
+    """Load diarization model.
+
+    Args:
+        model: Diarization model name or type.
+        path: Path to directory with model files.
+        quantization: Model quantization (`None` | `int8` | ... ).
+        sess_options: Optional SessionOptions for onnxruntime.
+        providers: Optional providers for onnxruntime.
+        provider_options: Optional provider_options for onnxruntime.
+
+    Returns:
+        Diarization model class.
+
+    """
+    model_type: type[SortformerDiarization]
+    repo_id: str | None = None
+
+    match model:
+        case "sortformer" | "sortformer-diarization":
+            model_type = SortformerDiarization
+            # Note: User needs to export and provide their own model
+            # We don't have a pre-exported version on HuggingFace yet
         case _:
             raise ModelNotSupportedError(model)
 

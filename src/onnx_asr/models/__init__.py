@@ -5,6 +5,7 @@ from .kaldi import KaldiTransducer
 from .nemo import NemoConformerCtc, NemoConformerRnnt, NemoConformerTdt
 from .pyannote import PyAnnoteVad
 from .silero import SileroVad
+from .sortformer import SortformerDiarization
 from .whisper import WhisperHf, WhisperOrt
 
 __all__ = [
@@ -16,6 +17,7 @@ __all__ = [
     "NemoConformerTdt",
     "PyAnnoteVad",
     "SileroVad",
+    "SortformerDiarization",
     "WhisperHf",
     "WhisperOrt",
 ]
